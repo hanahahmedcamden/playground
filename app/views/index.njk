@@ -1,14 +1,21 @@
 {% extends "layouts/main.njk" %}
 {% from "components/button/macro.njk" import LBCamdenButton %}
 
-{% set pageTitle = "Prototype index" %}
+{% set pageTitle = "Home" %}
 
 {% block content %}
   <div class="govuk-width-container">
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-xl">Camden prototype kit</h1>
-      <p class="govuk-body-l">Use this project to sketch transactional Camden services with Nunjucks, routes and session data.</p>
+      <h1 class="govuk-heading-xl">Camden prototype playground</h1>
+      <p class="govuk-body-l">Explore and develop Camden service prototypes.</p>
+
+      <div class="govuk-button-group">
+        {{ LBCamdenButton({
+          text: "Open LCPP prototype",
+          href: "/lcpp/start"
+        }) }}
+      </div>
 
       <h2 class="govuk-heading-l">Example journeys</h2>
 

@@ -64,7 +64,10 @@ app.use(session({
 app.use((req, res, next) => {
   req.session.data = req.session.data || {}
   res.locals.data = req.session.data
-  if (req.path.startsWith('/event-equipment')) {
+  if (req.path.startsWith('/lcpp')) {
+    res.locals.serviceName = 'LCPP'
+    res.locals.serviceHomeUrl = '/lcpp/start'
+  } else if (req.path.startsWith('/event-equipment')) {
     res.locals.serviceName = 'Borrow equipment for a community event'
     res.locals.serviceHomeUrl = '/event-equipment/start'
   } else if (req.path.startsWith('/permit')) {
@@ -74,7 +77,7 @@ app.use((req, res, next) => {
     res.locals.serviceName = 'Complain about the council'
     res.locals.serviceHomeUrl = '/complaints/who-for'
   } else {
-    res.locals.serviceName = 'Camden prototype kit'
+    res.locals.serviceName = 'Camden prototype playground'
     res.locals.serviceHomeUrl = '/'
   }
   res.locals.assetPath = '/assets'

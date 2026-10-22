@@ -6,6 +6,10 @@ router.get('/', (req, res) => {
   res.render('index')
 })
 
+router.get('/lcpp/start', (req, res) => {
+  res.render('lcpp/start')
+})
+
 // Fictional branching example. Each screen has its own view and explicit route.
 function equipmentErrors(res, page, errors, data) {
   return res.status(422).render(`event-equipment/${page}`, {
