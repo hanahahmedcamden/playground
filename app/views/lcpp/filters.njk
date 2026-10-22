@@ -1,0 +1,36 @@
+{% extends "lcpp/_layout.njk" %}
+{% from "node_modules/govuk-frontend/dist/govuk/components/tabs/macro.njk" import govukTabs %}
+{% from "lcpp/_case-tables.njk" import caseLists %}
+
+{% set pageTitle = "All cases" %}
+
+{% block beforeContent %}
+  <div class="govuk-width-container">
+    <a href="/lcpp/start" class="govuk-back-link">Back to LCPP</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <h1 class="govuk-visually-hidden">Housing cases — LCPP prototype</h1>
+    <div class="govuk-grid-row">
+      <aside class="govuk-grid-column-one-quarter" aria-labelledby="filter-heading">
+        {% include "lcpp/_filter-controls.njk" %}
+      </aside>
+
+      <div class="govuk-grid-column-three-quarters">
+        {% set allCasesPanel %}{{ caseLists(allCases, 'all-cases', false, sort, direction, listUrl) }}{% endset %}
+        {% set myCasesPanel %}{{ caseLists(myCases, 'my-cases', false, sort, direction, listUrl) }}{% endset %}
+        {% set requestsPanel %}{{ caseLists(informationRequests, 'information-requests', true, sort, direction, listUrl) }}{% endset %}
+        {{ govukTabs({
+          title: "Case views",
+          items: [
+            { label: "All cases", id: "all-cases", panel: { html: allCasesPanel } },
+            { label: "My cases", id: "my-cases", panel: { html: myCasesPanel } },
+            { label: "All information requests", id: "information-requests", panel: { html: requestsPanel } }
+          ]
+        }) }}
+      </div>
+    </div>
+  </div>
+{% endblock %}

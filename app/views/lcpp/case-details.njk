@@ -1,0 +1,29 @@
+{% extends "lcpp/_layout.njk" %}
+{% set pageTitle = record.reference %}
+
+{% block beforeContent %}
+  <div class="govuk-width-container"><a class="govuk-back-link" href="/lcpp/filters">Back to cases</a></div>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <h1 class="govuk-heading-xl">Case {{ record.reference }}</h1>
+        <p class="govuk-body">This is a fictional record for reviewing the prototype.</p>
+        <dl class="govuk-summary-list">
+          {% for row in [
+            { label: 'Status', value: record.status },
+            { label: 'Information request ID', value: record.requestId },
+            { label: 'Service', value: record.service },
+            { label: 'Date created', value: record.dateCreated },
+            { label: 'Contact', value: record.contact },
+            { label: 'Officer', value: record.officer }
+          ] %}
+            <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">{{ row.label }}</dt><dd class="govuk-summary-list__value">{{ row.value }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+  </div>
+{% endblock %}

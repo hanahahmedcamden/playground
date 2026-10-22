@@ -1,0 +1,82 @@
+{% from "node_modules/govuk-frontend/dist/govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% macro pagination(list, pageKey, tab, listUrl, label) %}
+  {% if list.pages > 1 %}
+    {% set items = [] %}
+    {% for page in range(1, list.pages + 1) %}
+      {% set changes = {} %}
+      {% if pageKey == 'activePage' %}{% set changes = { activePage: page } %}{% else %}{% set changes = { inactivePage: page } %}{% endif %}
+      {% set ignored = items.push({ number: page, current: page == list.current, href: listUrl(changes, tab) }) %}
+    {% endfor %}
+    {% if pageKey == 'activePage' %}
+      {% set previous = { href: listUrl({ activePage: list.current - 1 }, tab) } %}
+      {% set next = { href: listUrl({ activePage: list.current + 1 }, tab) } %}
+    {% else %}
+      {% set previous = { href: listUrl({ inactivePage: list.current - 1 }, tab) } %}
+      {% set next = { href: listUrl({ inactivePage: list.current + 1 }, tab) } %}
+    {% endif %}
+    {{ govukPagination({
+      landmarkLabel: label,
+      items: items,
+      previous: previous if list.current > 1 else false,
+      next: next if list.current < list.pages else false
+    }) }}
+  {% endif %}
+{% endmacro %}
+
+{% macro table(list, active, requests, title, tab, sort, direction, listUrl) %}
+  <h2 class="govuk-heading-l">{{ title }}</h2>
+  {% if list.rows.length %}
+    <div class="lcpp-table-scroll" role="region" aria-label="{{ title }} table" tabindex="0">
+      <table class="govuk-table govuk-!-font-size-16">
+        <caption class="govuk-visually-hidden">{{ title }}</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            {% set columns = [
+              { key: 'status', title: 'Status' },
+              { key: 'reference', title: 'Reference' },
+              { key: 'service', title: 'Service' },
+              { key: 'dateCreated', title: 'Date created' },
+              { key: 'contact', title: 'Contact' },
+              { key: 'officer', title: 'Officer' }
+            ] %}
+            {% if active %}{% set ignored = columns.push({ key: 'daysLeft', title: 'Days left' }) %}{% endif %}
+            {% for column in columns %}
+              {% set nextDirection = 'descending' if sort == column.key and direction == 'ascending' else 'ascending' %}
+              <th scope="col" class="govuk-table__header"{% if sort == column.key %} aria-sort="{{ direction }}"{% endif %}>
+                <a class="govuk-link govuk-link--no-underline lcpp-sort-link" href="{{ listUrl({ sort: column.key, direction: nextDirection, activePage: 1, inactivePage: 1 }, tab) }}" aria-label="Sort {{ title | lower }} by {{ column.title | lower }}, {{ nextDirection }}">
+                  {{ column.title }} <span class="lcpp-sort-icon" aria-hidden="true">{% if sort == column.key %}{% if direction == 'ascending' %}▴{% else %}▾{% endif %}{% else %}▴▾{% endif %}</span>
+                </a>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for record in list.rows %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell"><strong class="govuk-tag govuk-!-font-size-14 govuk-!-font-weight-bold govuk-tag--{% if record.status in ['Overdue', 'Rejected'] %}red{% elif record.status == 'Completed' %}green{% else %}grey{% endif %}">{{ record.status | upper }}</strong></td>
+              <th scope="row" class="govuk-table__header"><a class="govuk-link govuk-link--no-visited-state" href="/lcpp/cases/{{ record.id }}">{{ record.requestId if requests else record.reference }}</a></th>
+              <td class="govuk-table__cell">{{ record.service }}</td>
+              <td class="govuk-table__cell">{{ record.dateCreated }}</td>
+              <td class="govuk-table__cell">{{ record.contact }}</td>
+              <td class="govuk-table__cell">{% if record.officer == 'No one' %}<strong class="govuk-tag govuk-tag--yellow govuk-!-font-size-14 govuk-!-font-weight-bold">NO ONE</strong>{% else %}{{ record.officer }}{% endif %}</td>
+              {% if active %}<td class="govuk-table__cell"><strong class="govuk-tag govuk-!-font-size-14 govuk-tag--{% if record.daysLeft == 0 %}red{% else %}grey{% endif %}">{{ record.daysLeft }}</strong></td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="govuk-body">No {{ 'information requests' if requests else 'cases' }} match these filters.</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro caseLists(lists, tab, requests, sort, direction, listUrl) %}
+  {% set activeTitle = 'All active information requests' if requests else ('My active cases' if tab == 'my-cases' else 'All active cases') %}
+  {% set inactiveTitle = 'All inactive information requests' if requests else ('My inactive cases' if tab == 'my-cases' else 'All inactive cases') %}
+  {{ table(lists.active, true, requests, activeTitle, tab, sort, direction, listUrl) }}
+  {{ pagination(lists.active, 'activePage', tab, listUrl, 'Active records pages') }}
+  <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+  {{ table(lists.inactive, false, requests, inactiveTitle, tab, sort, direction, listUrl) }}
+  {{ pagination(lists.inactive, 'inactivePage', tab, listUrl, 'Inactive records pages') }}
+{% endmacro %}

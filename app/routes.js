@@ -1,4 +1,5 @@
 const express = require('express')
+const lcppCases = require('./data/lcpp-cases')
 
 const router = express.Router()
 
@@ -8,6 +9,134 @@ router.get('/', (req, res) => {
 
 router.get('/lcpp/start', (req, res) => {
   res.render('lcpp/start')
+})
+
+router.get('/lcpp/filters', (req, res) => {
+  renderLcppCases(req, res)
+})
+
+router.get('/lcpp/filters-2', (req, res) => {
+  res.render('lcpp/filters-2', {
+    filters: req.session.data.lcppFilters2 || {},
+    filtersApplied: req.session.data.lcppFilters2Applied
+  })
+})
+
+function renderLcppCases(req, res, errors = {}, submittedFilters) {
+  const filters = submittedFilters || req.session.data.lcppFilters || {}
+  const contains = (value, query) => !query || value.toLowerCase().includes(query.toLowerCase())
+  const toDate = value => value ? value.split('/').reverse().join('-') : ''
+  const filtered = lcppCases.filter(record => {
+    return contains(record.requestId, filters.requestId)
+      && contains(record.reference, filters.caseReference)
+      && contains(record.team, filters.teamName)
+      && (!filters.requestStatus || record.status === filters.requestStatus)
+      && (!filters.requestDate || record.date === toDate(filters.requestDate))
+      && (!filters.neededFrom || record.neededDate >= toDate(filters.neededFrom))
+      && (!filters.neededTo || record.neededDate <= toDate(filters.neededTo))
+      && (!filters.slaMet || record.slaMet === filters.slaMet)
+      && contains(record.contact, filters.contactName)
+      && contains(record.email, filters.contactEmail)
+      && contains(record.officer, filters.officerName)
+      && contains(record.propertyReference, filters.propertyReferences)
+      && contains(record.address, filters.address)
+      && (!filters.fieldNames?.length || filters.fieldNames.some(field => record.fieldNames.includes(field)))
+  })
+  const sortKeys = ['status', 'reference', 'service', 'dateCreated', 'contact', 'officer', 'daysLeft']
+  const sort = sortKeys.includes(req.query.sort) ? req.query.sort : ''
+  const direction = req.query.direction === 'descending' ? 'descending' : 'ascending'
+  const listUrl = (changes, tab = 'all-cases') => {
+    const query = new URLSearchParams()
+    for (const key of ['sort', 'direction', 'activePage', 'inactivePage']) {
+      const value = changes[key] ?? req.query[key]
+      if (typeof value === 'string' || typeof value === 'number') query.set(key, value)
+    }
+    return `/lcpp/filters${query.size ? `?${query}` : ''}#${tab}`
+  }
+  const paginate = (rows, size, page) => {
+    if (sort) rows.sort((a, b) => String(a[sort] ?? '').localeCompare(String(b[sort] ?? ''), 'en', { numeric: true }) * (direction === 'ascending' ? 1 : -1))
+    const pages = Math.ceil(rows.length / size)
+    const current = Math.min(Math.max(parseInt(page, 10) || 1, 1), pages || 1)
+    return { rows: rows.slice((current - 1) * size, current * size), total: rows.length, pages, current }
+  }
+  const lists = rows => ({
+    active: paginate(rows.filter(record => record.active), 6, req.query.activePage),
+    inactive: paginate(rows.filter(record => !record.active), 5, req.query.inactivePage)
+  })
+
+  res.status(Object.keys(errors).length ? 422 : 200).render('lcpp/filters', {
+    filters, errors, sort, direction, listUrl,
+    allCases: lists(filtered),
+    myCases: lists(filtered.filter(record => record.officer === '(Name)')),
+    informationRequests: lists(filtered),
+    errorList: Object.entries(errors).map(([field, text]) => ({ href: `#${field}`, text }))
+  })
+}
+
+function submitLcppFilters(req, res, variant = 1) {
+  const filters = {}
+  for (const field of ['requestId', 'caseReference', 'teamName', 'requestStatus', 'requestDate', 'neededFrom', 'neededTo', 'slaMet', 'contactName', 'contactEmail', 'officerName', 'propertyReferences', 'address']) {
+    filters[field] = typeof req.body[field] === 'string' ? req.body[field].trim() : ''
+  }
+
+  const fieldNames = Array.isArray(req.body.fieldNames)
+    ? req.body.fieldNames
+    : req.body.fieldNames ? [req.body.fieldNames] : []
+
+  filters.fieldNames = [...new Set(fieldNames.filter(value => /^Field option ([1-9]|1[0-9]|20)$/.test(value)))]
+  const errors = {}
+  for (const [field, label] of [['requestDate', 'date of request'], ['neededFrom', 'request needed from date'], ['neededTo', 'request needed to date']]) {
+    if (!filters[field]) continue
+    const [day, month, year] = filters[field].split('/').map(Number)
+    const date = new Date(Date.UTC(year, month - 1, day))
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(filters[field]) || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      errors[field] = `Enter the ${label} as a real date, for example 01/01/2026`
+    }
+  }
+  if (!errors.neededFrom && !errors.neededTo && filters.neededFrom && filters.neededTo && filters.neededFrom.split('/').reverse().join('-') > filters.neededTo.split('/').reverse().join('-')) {
+    errors.neededTo = 'Enter a request needed to date that is on or after the from date'
+  }
+  if (Object.keys(errors).length) {
+    if (variant === 1) return renderLcppCases(req, res, errors, filters)
+    return res.status(422).render('lcpp/filters-2', {
+      filters, errors,
+      errorList: Object.entries(errors).map(([field, text]) => ({ href: `#${field}`, text }))
+    })
+  }
+  const dataKey = variant === 2 ? 'lcppFilters2' : 'lcppFilters'
+  req.session.data[dataKey] = filters
+  req.session.data[`${dataKey}Applied`] = true
+  res.redirect(variant === 2 ? '/lcpp/filters-2' : '/lcpp/filters')
+}
+
+router.post('/lcpp/filters', (req, res) => {
+  submitLcppFilters(req, res)
+})
+
+router.post('/lcpp/filters-2', (req, res) => {
+  submitLcppFilters(req, res, 2)
+})
+
+router.post('/lcpp/filters-2/reset', (req, res) => {
+  delete req.session.data.lcppFilters2
+  delete req.session.data.lcppFilters2Applied
+  res.redirect('/lcpp/filters-2')
+})
+
+router.post('/lcpp/filters/reset', (req, res) => {
+  delete req.session.data.lcppFilters
+  delete req.session.data.lcppFiltersApplied
+  res.redirect('/lcpp/filters')
+})
+
+router.get('/lcpp/cases/:id', (req, res) => {
+  const record = lcppCases.find(record => record.id === req.params.id)
+  if (!record) return res.status(404).render('404')
+  res.render('lcpp/case-details', { record })
+})
+
+router.get('/lcpp/reports', (req, res) => {
+  res.render('lcpp/reports')
 })
 
 // Fictional branching example. Each screen has its own view and explicit route.

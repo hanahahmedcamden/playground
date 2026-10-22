@@ -1,0 +1,34 @@
+{% extends "layouts/main.njk" %}
+{% from "components/logo/macro.njk" import LBCamdenLogo %}
+
+{% set bodyClasses = "lcpp-case-workspace" %}
+{% set containerClasses = "govuk-!-padding-top-3" %}
+
+{% block header %}
+  <header class="lbcamden-header lbcamden-header--estate">
+    <div class="govuk-width-container lcpp-agent-bar">
+      <a class="lbcamden-header__link lcpp-agent-logo" href="/lcpp/start">
+        {{ LBCamdenLogo({ fillColour: "#ffffff" }) }}
+        <span class="govuk-visually-hidden">Camden — LCPP prototype home</span>
+      </a>
+      <span class="govuk-body lcpp-agent-role">Agent</span>
+      <strong class="govuk-body lcpp-agent-service">Housing</strong>
+      <strong class="govuk-body lcpp-agent-greeting">Hello, (Name)</strong>
+    </div>
+  </header>
+  <nav class="lcpp-primary-navigation" aria-label="Primary navigation">
+    <ul class="govuk-list govuk-width-container lcpp-navigation-list">
+      <li><a class="govuk-link govuk-link--no-visited-state{% if pageTitle != 'Reports' %} lcpp-navigation-current{% endif %}" href="/lcpp/filters"{% if pageTitle != 'Reports' %} aria-current="page"{% endif %}>Home</a></li>
+      <li><a class="govuk-link govuk-link--no-visited-state{% if pageTitle == 'Reports' %} lcpp-navigation-current{% endif %}" href="/lcpp/reports"{% if pageTitle == 'Reports' %} aria-current="page"{% endif %}>Reports</a></li>
+    </ul>
+  </nav>
+{% endblock %}
+
+{% block footer %}
+  <footer class="lcpp-agent-footer">
+    <div class="govuk-width-container lcpp-footer-content">
+      <p class="govuk-body-s govuk-!-margin-bottom-0">Copyright © The London Borough of Camden</p>
+      <p class="govuk-body-s govuk-!-margin-bottom-0">Logged in as name@camden.gov.uk</p>
+    </div>
+  </footer>
+{% endblock %}

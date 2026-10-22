@@ -1,0 +1,89 @@
+{% extends "layouts/main.njk" %}
+{% from "macros/forms.njk" import errorSummary, textInput %}
+{% from "components/button/macro.njk" import LBCamdenButton %}
+
+{% set pageTitle = "Multi select filter 2" %}
+
+{% block beforeContent %}
+  <div class="govuk-width-container">
+    <a href="/lcpp/start" class="govuk-back-link">Back to LCPP</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-width-container">
+    <div class="govuk-button-group lcpp-filter-heading">
+      <h1 class="govuk-heading-xl govuk-!-margin-bottom-0">Filter options</h1>
+      <button class="govuk-accordion__show-all govuk-!-margin-bottom-0 govuk-!-display-none" type="button" id="filter-options-toggle" aria-expanded="true" aria-controls="filter-options-panel" data-initial-expanded="{{ 'true' if errorList.length or filtersApplied else 'false' }}">
+        <span class="govuk-accordion-nav__chevron" aria-hidden="true"></span>
+        <span class="govuk-accordion__section-toggle-text" data-filter-toggle-label>Hide</span><span class="govuk-visually-hidden"> filter options</span>
+      </button>
+    </div>
+    <div id="filter-options-panel" class="govuk-!-padding-top-6">
+    {{ errorSummary(errorList) }}
+    {% if filtersApplied %}<p class="govuk-body" role="status">Filters applied.</p>{% endif %}
+
+    <form action="/lcpp/filters-2" method="post" novalidate>
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-one-third">
+          <h2 class="govuk-heading-m">Information request details</h2>
+          {{ textInput({ name: "requestId", label: "Information request ID", value: filters.requestId }) }}
+          {{ textInput({ name: "caseReference", label: "Case reference", value: filters.caseReference }) }}
+          {{ textInput({ name: "teamName", label: "Team name", value: filters.teamName }) }}
+
+          <div class="govuk-form-group">
+            <label class="govuk-label" for="requestStatus">Information request status</label>
+            <select class="govuk-select govuk-!-width-full" id="requestStatus" name="requestStatus">
+              <option value="">All</option>
+              {% for status in ["Active", "Overdue", "Cancelled", "Draft", "Completed", "Rejected"] %}
+                <option value="{{ status }}"{% if filters.requestStatus == status %} selected{% endif %}>{{ status }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          {{ textInput({ name: "requestDate", label: "Date of request", hint: "For example, 01/01/2026", value: filters.requestDate, error: errors.requestDate }) }}
+          {{ textInput({ name: "neededFrom", label: "Request needed from", hint: "For example, 01/01/2026", value: filters.neededFrom, error: errors.neededFrom }) }}
+          {{ textInput({ name: "neededTo", label: "Request needed to", hint: "For example, 06/01/2026", value: filters.neededTo, error: errors.neededTo }) }}
+
+          <div class="govuk-form-group">
+            <label class="govuk-label" for="slaMet">Responses SLA met?</label>
+            <select class="govuk-select govuk-!-width-full" id="slaMet" name="slaMet">
+              <option value="">All</option>
+              {% for answer in ["Yes", "No"] %}
+                <option value="{{ answer }}"{% if filters.slaMet == answer %} selected{% endif %}>{{ answer }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <h2 class="govuk-heading-m">Contact and officer details</h2>
+          {{ textInput({ name: "contactName", label: "Contact name", value: filters.contactName }) }}
+          {{ textInput({ name: "contactEmail", label: "Contact email address", value: filters.contactEmail }) }}
+          {{ textInput({ name: "officerName", label: "Officer name", value: filters.officerName }) }}
+
+          <h2 class="govuk-heading-m">Address details</h2>
+          {{ textInput({ name: "propertyReferences", label: "Northgate property references", value: filters.propertyReferences }) }}
+          {{ textInput({ name: "address", label: "Address", value: filters.address }) }}
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <h2 class="govuk-heading-m">Field name</h2>
+          {% include "lcpp/_field-name-filter.njk" %}
+        </div>
+      </div>
+
+      <div class="govuk-button-group">
+        {{ LBCamdenButton({ text: "Apply filters", preventDoubleClick: true }) }}
+        {{ LBCamdenButton({ text: "Reset", classes: "lbcamden-button--secondary", attributes: { formaction: "/lcpp/filters-2/reset" } }) }}
+      </div>
+    </form>
+    </div>
+    <hr class="govuk-section-break govuk-section-break--visible">
+  </div>
+{% endblock %}
+
+{% block bodyEnd %}
+  {{ super() }}
+  <script src="/javascripts/lcpp-filter-disclosure.js"></script>
+{% endblock %}

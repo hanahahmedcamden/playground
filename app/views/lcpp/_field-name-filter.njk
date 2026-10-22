@@ -1,0 +1,30 @@
+{% set selectedFields = filters.fieldNames or [] %}
+{% set fieldGroups = [
+  { title: "Subcategory 1", options: [2, 8, 20] },
+  { title: "Subcategory 2", options: [1, 4, 7, 10, 13, 16, 19] },
+  { title: "Subcategory 3", options: [3, 5, 6, 9, 11, 12, 14, 15, 17, 18] }
+] %}
+
+<details class="govuk-details" data-module="govuk-details" id="field-name-details">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">Choose field names</span>
+  </summary>
+  <div class="govuk-details__text">
+    {% for group in fieldGroups %}
+      <div class="govuk-form-group">
+        <fieldset class="govuk-fieldset">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">{{ group.title }}</legend>
+          <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+            {% for number in group.options %}
+              {% set field = "Field option " + number %}
+              <div class="govuk-checkboxes__item">
+                <input class="govuk-checkboxes__input" id="field-name-{{ number }}" name="fieldNames" type="checkbox" value="{{ field }}"{% if field in selectedFields %} checked{% endif %}>
+                <label class="govuk-label govuk-checkboxes__label" for="field-name-{{ number }}">{{ field }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+    {% endfor %}
+  </div>
+</details>
