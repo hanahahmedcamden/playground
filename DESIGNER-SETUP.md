@@ -8,13 +8,15 @@ Install these apps first:
 
 - [GitHub Desktop](https://desktop.github.com/download/), to clone and update the repository.
 - [Codex](https://openai.com/codex/), to ask for changes to journeys and pages.
-- The current [Node.js](https://nodejs.org/en) 22 LTS desktop installer, to run the prototype on your Mac.
+- The [Node.js 22.23.4 macOS installer](https://nodejs.org/dist/v22.23.4/node-v22.23.4.pkg), to run the prototype on your Mac.
 - (optional) [Visual Studio Code](https://code.visualstudio.com/), to open and read the code when you want to inspect what Codex changed.
 
 
 The normal Node.js desktop installer includes `node` and `npm`. It does not include `nvm`, and designers do not need `nvm`.
 
-If you already use `nvm`, the project includes `.nvmrc` so `start.command` and `update.command` can select Node 22 for you.
+If you already use `nvm`, the project includes `.nvmrc` so `start.command` and `update.command` can select Node 22.23.4 for you. From the project folder, run `nvm install` followed by `nvm use`.
+
+If you use the normal macOS installer, install version 22.23.4 using the link above, then reopen Terminal and check that `node --version` prints `v22.23.4`. Run `npm run build` from the project folder to check the build.
 
 ## Clone with GitHub Desktop
 

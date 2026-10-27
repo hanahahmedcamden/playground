@@ -174,10 +174,13 @@ Add these before the first deploy if you can.
 Required:
 
 ```text
+NODE_VERSION=22.23.4
 PROTOTYPE_PASSWORD
 ```
 
-Set this to the password people must enter before they can view the deployed prototype.
+Set `NODE_VERSION` to `22.23.4` to match the project's `.nvmrc`. Set `PROTOTYPE_PASSWORD` to the password people must enter before they can view the deployed prototype.
+
+For every existing deployed service, set `NODE_VERSION=22.23.4` in its Render environment settings, then rebuild and redeploy that service. Each deployed service needs its own rebuild and redeploy; changing the local `.nvmrc` or a service's environment setting alone does not update an already running deployment. Check each service's deployment logs to confirm it uses Node.js 22.23.4 and deploys successfully.
 
 Recommended:
 
